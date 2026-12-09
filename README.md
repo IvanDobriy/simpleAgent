@@ -42,6 +42,28 @@ CLI-агент для управления пользователями и ус�
 
 Из корня репозитория выполните `cd api && ./gradlew test`. Интеграционные тесты используют отдельную SQLite в памяти.
 
+## Запуск в Docker
+
+Из корня репозитория соберите образы и запустите API.
+
+```bash
+docker compose --profile cli build
+docker compose up -d --wait api
+curl -fsS http://localhost:8080/api/users/1
+```
+
+Для агента задайте `OPENAI_API_KEY` в окружении или в корневом файле `.env`. В этом же файле можно указать `OPENAI_MODEL` и `OPENAI_BASE_URL`.
+
+```bash
+docker compose run --rm -T agent "покажи пользователя с id 1"
+```
+
+Compose запускает агент на одну команду и дожидается готовности API. Внутри сети Compose агент обращается к `http://api:8080`. Если порт 8080 уже занят, задайте `API_PORT=8081` в окружении или в корневом `.env` и проверяйте API через `http://localhost:8081`.
+
+Для Ollama на хосте укажите `OPENAI_BASE_URL=http://host.docker.internal:11434/v1`, `OPENAI_MODEL=llama3.1` и `OPENAI_API_KEY=ollama`. Ollama должна быть доступна контейнеру по этому адресу.
+
+`docker compose logs api` показывает журнал API. `docker compose down` останавливает сервисы, а именованный том `api-data` сохраняет SQLite между запусками.
+
 ## Контекст разработки
 
 [Memory Bank](memory-bank/README.md) содержит архитектурные решения, контракты API и CLI и результаты проверок.

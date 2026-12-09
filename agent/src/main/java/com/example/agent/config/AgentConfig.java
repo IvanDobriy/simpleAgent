@@ -7,20 +7,23 @@ import dev.langchain4j.service.AiServices;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public record AgentConfig(URI userApiUrl, URI modelUrl, String model, String apiKey) {
     public static AgentConfig fromEnvironment(Map<String, String> env) {
-        URI modelUrl = httpUrl("OPENAI_BASE_URL", value(env, "OPENAI_BASE_URL", "https://api.openai.com/v1"));
+        URI modelUrl = httpUrl("OPENAI_BASE_URL", value(env, "OPENAI_BASE_URL", "http://localhost:11434/v1"));
         URI userApiUrl = httpUrl("USER_API_BASE_URL", value(env, "USER_API_BASE_URL", "http://localhost:8080"));
         boolean localOllama = modelUrl.getPort() == 11434
-                && Set.of("localhost", "127.0.0.1", "[::1]").contains(modelUrl.getHost().toLowerCase(java.util.Locale.ROOT));
+                && Set.of("localhost", "127.0.0.1", "[::1]", "host.docker.internal")
+                        .contains(modelUrl.getHost().toLowerCase(Locale.ROOT));
         String apiKey = value(env, "OPENAI_API_KEY", localOllama ? "ollama" : "");
         if (apiKey.isEmpty()) {
             throw new IllegalArgumentException("OPENAI_API_KEY is required. Set it before running the agent.");
         }
-        return new AgentConfig(userApiUrl, modelUrl, value(env, "OPENAI_MODEL", "gpt-4o-mini"), apiKey);
+        String defaultModel = localOllama ? "qwen3:4b-instruct" : "gpt-4o-mini";
+        return new AgentConfig(userApiUrl, modelUrl, value(env, "OPENAI_MODEL", defaultModel), apiKey);
     }
 
     public UserApiAssistant assistant(UserApiTools tools) {

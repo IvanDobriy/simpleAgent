@@ -1,0 +1,23 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Agent - Ollama" type="GradleRunConfiguration" factoryName="Gradle">
+    <ExternalSystemSettings>
+      <option name="externalProjectPath" value="$PROJECT_DIR$/agent" />
+      <option name="externalSystemIdString" value="GRADLE" />
+      <option name="scriptParameters" value="--args=&quot;покажи пользователя с id 1&quot;" />
+      <option name="taskNames">
+        <list>
+          <option value="run" />
+        </list>
+      </option>
+      <option name="env">
+        <map>
+          <entry key="OPENAI_API_KEY" value="ollama" />
+          <entry key="OPENAI_BASE_URL" value="http://localhost:11434/v1" />
+          <entry key="OPENAI_MODEL" value="qwen3:4b-instruct" />
+          <entry key="USER_API_BASE_URL" value="http://localhost:8080" />
+        </map>
+      </option>
+    </ExternalSystemSettings>
+    <method v="2" />
+  </configuration>
+</component>

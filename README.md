@@ -5,7 +5,7 @@ CLI-агент для управления пользователями и ус�
 | Модуль | Назначение |
 | --- | --- |
 | [`api`](api/README.md) | REST API на Spring Boot с SQLite и миграциями Flyway. Регистрация, блокировка, назначение услуг и аудит. |
-| [`agent`](agent/README.md) | Java CLI для работы с API через OpenAI или OpenAI-совместимый endpoint, например Ollama. |
+| [`agent`](agent/README.md) | Java CLI для работы с API через локальную Ollama. Можно явно настроить другой OpenAI-совместимый сервер. |
 
 ## Быстрый запуск
 
@@ -28,15 +28,20 @@ CLI-агент для управления пользователями и ус�
 
    Ответ содержит пользователя `alice` со статусом `ACTIVE` и тремя активными услугами.
 
-3. Из корня репозитория запустите CLI с ключом OpenAI.
+3. Запустите Ollama и убедитесь, что модель есть в `ollama list`. При необходимости загрузите её командой `ollama pull qwen3:4b-instruct`. Затем запустите CLI из корня репозитория.
 
    ```bash
    cd agent
-   export OPENAI_API_KEY='<ваш ключ>'
    ./gradlew run --args="покажи пользователя с id 1"
    ```
 
    CLI выводит четыре поля в фиксированном порядке: `Status`, `Action`, `Data` и `Errors`. Настройки Ollama и примеры команд есть в [документации агента](agent/README.md).
+
+## Запуск в IntelliJ IDEA
+
+Откройте корень репозитория и подключите `api/build.gradle.kts` и `agent/build.gradle.kts` через **Link Gradle Project**. В настройках Gradle выберите JDK 17 для обеих сборок.
+
+В списке конфигураций запуска выберите **API**. Если API уже доступен на порту 8080, этот шаг можно пропустить. Затем при запущенной Ollama выберите **Agent - Ollama**. Чтобы изменить запрос, откройте **Run → Edit Configurations → Agent - Ollama** и замените текст внутри `--args` в поле **Run**.
 
 ## Тесты API
 
@@ -52,7 +57,7 @@ docker compose up -d --wait api
 curl -fsS http://localhost:8080/api/users/1
 ```
 
-Для агента задайте `OPENAI_API_KEY` в окружении или в корневом файле `.env`. В этом же файле можно указать `OPENAI_MODEL` и `OPENAI_BASE_URL`.
+Агент в контейнере использует Ollama на хосте по адресу `http://host.docker.internal:11434/v1`. При необходимости переопределите `OPENAI_MODEL` и `OPENAI_BASE_URL` в окружении или корневом `.env`.
 
 ```bash
 docker compose run --rm -T agent "покажи пользователя с id 1"
@@ -60,7 +65,7 @@ docker compose run --rm -T agent "покажи пользователя с id 1"
 
 Compose запускает агент на одну команду и дожидается готовности API. Внутри сети Compose агент обращается к `http://api:8080`. Если порт 8080 уже занят, задайте `API_PORT=8081` в окружении или в корневом `.env` и проверяйте API через `http://localhost:8081`.
 
-Для Ollama на хосте укажите `OPENAI_BASE_URL=http://host.docker.internal:11434/v1`, `OPENAI_MODEL=llama3.1` и `OPENAI_API_KEY=ollama`. Ollama должна быть доступна контейнеру по этому адресу.
+На Linux Ollama, слушающая только `127.0.0.1`, недоступна с адреса Docker-шлюза. В таком случае запустите агент через Gradle на хосте. Он может обращаться к API из Compose через опубликованный порт.
 
 `docker compose logs api` показывает журнал API. `docker compose down` останавливает сервисы, а именованный том `api-data` сохраняет SQLite между запусками.
 

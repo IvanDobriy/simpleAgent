@@ -10,6 +10,8 @@ REST API на Java 17, Spring MVC и Spring Data JPA. Flyway создаёт сх
 
 Для контейнерного запуска используйте [Compose из корня проекта](../README.md#запуск-в-docker). База внутри контейнера хранится в `/app/data/users.db` на именованном томе.
 
+Конфигурация **API** запускает `bootRun` из IntelliJ IDEA. [Подключение проектов в IDE](../README.md#запуск-в-intellij-idea).
+
 ## Эндпоинты
 
 | Метод | Путь | Результат |

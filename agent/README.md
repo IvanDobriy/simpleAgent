@@ -4,9 +4,11 @@
 
 ## Запуск
 
-Нужны JDK 17, запущенный User API и доступ к модели с поддержкой вызова инструментов. В одном терминале из корня репозитория запустите API.
+Нужны JDK 17, запущенный User API и локальная Ollama с моделью `qwen3:4b-instruct`. Проверьте её наличие через `ollama list`. Если модель отсутствует, выполните `ollama pull qwen3:4b-instruct`. В одном терминале из корня репозитория запустите API.
 
 Для контейнерного запуска используйте [Compose из корня проекта](../README.md#запуск-в-docker). Команда передаётся после имени сервиса `agent` в `docker compose run`.
+
+Конфигурация **Agent - Ollama** запускает CLI из IntelliJ IDEA с локальной моделью. [Подключение проектов в IDE](../README.md#запуск-в-intellij-idea).
 
 ```bash
 cd api
@@ -17,7 +19,6 @@ cd api
 
 ```bash
 cd agent
-export OPENAI_API_KEY=...
 ./gradlew run --args="покажи информацию о пользователе с id 1"
 ```
 
@@ -31,9 +32,9 @@ set +a
 
 | Переменная | Значение по умолчанию |
 | --- | --- |
-| `OPENAI_API_KEY` | Обязательна для OpenAI и прокси с авторизацией |
-| `OPENAI_MODEL` | `gpt-4o-mini` |
-| `OPENAI_BASE_URL` | `https://api.openai.com/v1` |
+| `OPENAI_API_KEY` | Для локальной Ollama ключ не требуется. Для удалённого провайдера задайте его явно. |
+| `OPENAI_MODEL` | `qwen3:4b-instruct` для локальной Ollama, `gpt-4o-mini` для остальных адресов |
+| `OPENAI_BASE_URL` | `http://localhost:11434/v1` |
 | `USER_API_BASE_URL` | `http://localhost:8080` |
 
 ## Команды
@@ -88,13 +89,6 @@ Errors: HTTP 404: {"timestamp":"2026-12-09T06:00:00Z","status":404,"error":"Not 
 
 Если инструмент не выбран, проверьте настройки ключа, адреса и модели. Убедитесь, что модель поддерживает вызов инструментов, и явно укажите нужные ID или имя пользователя. При ошибке подключения к User API убедитесь, что приложение запущено и доступно по `USER_API_BASE_URL`.
 
-## Ollama
+## Другой сервер модели
 
-С запущенной Ollama и загруженной моделью `llama3.1` используйте её OpenAI-совместимый endpoint. При локальном адресе Ollama на порту 11434 ключ можно убрать.
-
-```bash
-unset OPENAI_API_KEY
-export OPENAI_BASE_URL=http://localhost:11434/v1
-export OPENAI_MODEL=llama3.1
-./gradlew run --args="покажи каталог услуг"
-```
+Для другой установленной модели Ollama с поддержкой инструментов задайте её имя в `OPENAI_MODEL`. Для удалённого провайдера явно задайте `OPENAI_BASE_URL`, `OPENAI_MODEL` и `OPENAI_API_KEY`.

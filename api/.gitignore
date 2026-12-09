@@ -6,3 +6,6 @@ build
 
 # Ignore Kotlin plugin data
 .kotlin
+/data/
+*.db
+!gradle/wrapper/gradle-wrapper.jar

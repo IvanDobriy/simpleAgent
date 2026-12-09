@@ -2,11 +2,13 @@ package com.example.agent.config;
 
 import com.example.agent.ai.UserApiAssistant;
 import com.example.agent.tools.UserApiTools;
+import com.example.agent.trace.AgentTrace;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.service.AiServices;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -26,15 +28,17 @@ public record AgentConfig(URI userApiUrl, URI modelUrl, String model, String api
         return new AgentConfig(userApiUrl, modelUrl, value(env, "OPENAI_MODEL", defaultModel), apiKey);
     }
 
-    public UserApiAssistant assistant(UserApiTools tools) {
+    public UserApiAssistant assistant(UserApiTools tools, AgentTrace trace) {
         var modelClient = OpenAiChatModel.builder()
                 .apiKey(apiKey)
                 .modelName(model)
                 .baseUrl(modelUrl.toString())
-                .timeout(Duration.ofSeconds(60))
-                .build();
+                .timeout(Duration.ofSeconds(60));
+        if (trace != null) {
+            modelClient.listeners(List.of(trace));
+        }
         return AiServices.builder(UserApiAssistant.class)
-                .chatModel(modelClient)
+                .chatModel(modelClient.build())
                 .tools(tools)
                 .build();
     }

@@ -1,6 +1,7 @@
 package com.example.agent.client;
 
 import com.example.agent.client.dto.RegisterRequest;
+import com.example.agent.trace.AgentTrace;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -23,10 +24,12 @@ public final class UserApiClient {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     private final String baseUrl;
     private final ObjectMapper mapper;
+    private final AgentTrace trace;
 
-    public UserApiClient(URI baseUrl, ObjectMapper mapper) {
+    public UserApiClient(URI baseUrl, ObjectMapper mapper, AgentTrace trace) {
         this.baseUrl = baseUrl.toString().replaceAll("/+$", "");
         this.mapper = mapper;
+        this.trace = trace;
     }
 
     public String register(RegisterRequest request) {
@@ -108,6 +111,9 @@ public final class UserApiClient {
         try {
             HttpResponse<String> response = http.send(request.build(),
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (trace != null) {
+                trace.apiResponse(method, path, response.statusCode());
+            }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new ApiException(response.statusCode(), response.body());
             }

@@ -1,0 +1,13 @@
+# Gradle and Kotlin
+.gradle/
+.kotlin/
+build/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Local environment variables
+.env
+.env.local
+.env.*.local
